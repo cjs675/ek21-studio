@@ -528,6 +528,33 @@
     });
   }
 
+  const THEME_KEY = "ek21_studio_theme";
+
+  function applyTheme(theme) {
+    const mode = theme === "dark" ? "dark" : "light";
+    if (mode === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    const btn = el("btnTheme");
+    if (btn) btn.textContent = mode === "dark" ? "Light" : "Dark";
+  }
+
+  function initTheme() {
+    let saved = "light";
+    try {
+      if (localStorage.getItem(THEME_KEY) === "dark") saved = "dark";
+    } catch (_) {}
+    applyTheme(saved);
+    el("btnTheme")?.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    });
+  }
+
+  initTheme();
   initRgbEffects();
   renderLayerTabs();
   renderMatrix();
