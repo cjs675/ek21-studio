@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="EK21 Studio"
 BIN_NAME="ek21-studio"
-VERSION="0.1.2"
+VERSION="0.1.3"
 BUNDLE_ID="dev.chrissilva.ek21studio"
 
 RELEASE_BIN="$ROOT/src-tauri/target/release/$BIN_NAME"
