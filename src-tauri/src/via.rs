@@ -465,12 +465,12 @@ impl ViaSession {
         }
         let active: HashSet<(usize, usize)> = ACTIVE_KEYS.iter().copied().collect();
         for (layer_idx, layer) in profile.layers.iter().enumerate() {
-            for r in 0..MATRIX_ROWS.min(layer.keys.len()) {
-                for c in 0..MATRIX_COLS.min(layer.keys[r].len()) {
+            for (r, row_keys) in layer.keys.iter().enumerate().take(MATRIX_ROWS) {
+                for (c, &keycode) in row_keys.iter().enumerate().take(MATRIX_COLS) {
                     if !active.contains(&(r, c)) {
                         continue;
                     }
-                    self.set_keycode(layer_idx as u8, r, c, layer.keys[r][c])?;
+                    self.set_keycode(layer_idx as u8, r, c, keycode)?;
                 }
             }
             self.set_encoder(layer_idx as u8, false, layer.encoder.ccw)?;
