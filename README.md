@@ -32,7 +32,25 @@ make dmg
 
 Outputs `dist/EK21-Studio-0.1.0.dmg` using the built-in macOS `hdiutil` (no extra CLI installs needed).
 
-Or run the checks:
+## Linux Setup
+
+Install the udev rule once so non-root users can open the EK21 raw HID device:
+
+```sh
+sudo cp packaging/99-ek21-studio.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+Unplug and replug the EK21 after reloading rules.
+
+## Releases
+
+Push a version tag (`v*`) or trigger the **Release** GitHub Actions workflow manually to build:
+
+- **macOS (arm64):** `.dmg`
+- **Linux (x86_64):** `.deb` and `.AppImage`
+
+Or run the checks locally:
 
 ```sh
 make check
