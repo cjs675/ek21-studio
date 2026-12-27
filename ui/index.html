@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EK21 Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">EK21 Studio</h1>
+          <p class="brand-sub" id="deviceSubtitle">Disconnected · Wired USB required</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="s-btn s-btn-secondary s-btn-sm" id="btnRefresh" disabled>Refresh</button>
+        <button class="s-btn s-btn-primary s-btn-sm" id="btnConnect">Connect EK21</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab active" data-tab="keymap" role="tab" aria-selected="true">Keymap</button>
+      <button class="tab" data-tab="lighting" role="tab" aria-selected="false">Lighting</button>
+      <button class="tab" data-tab="macros" role="tab" aria-selected="false">Macros</button>
+      <button class="tab" data-tab="profiles" role="tab" aria-selected="false">Profiles</button>
+      <span class="notice" id="notice" role="status" aria-live="polite"></span>
+    </nav>
+
+    <main class="content">
+      <!-- KEYMAP -->
+      <section class="panel active" id="panel-keymap">
+        <div class="keymap-grid">
+          <div class="pad-column">
+            <div class="section-head">
+              <div class="layer-tabs" id="layerTabs" role="tablist" aria-label="Layers"></div>
+            </div>
+
+            <div class="pad-chassis" aria-label="EK21 physical layout">
+              <div class="encoder-bar">
+                <span class="micro-label">Encoder 0</span>
+                <div class="encoder-buttons">
+                  <button class="enc-btn" id="encCcw" data-enc="ccw" title="Rotate counter-clockwise">
+                    <span class="enc-dir">CCW ↺</span>
+                    <span class="enc-code" id="encCcwLabel">—</span>
+                  </button>
+                  <button class="enc-btn" id="encCw" data-enc="cw" title="Rotate clockwise">
+                    <span class="enc-dir">CW ↻</span>
+                    <span class="enc-code" id="encCwLabel">—</span>
+                  </button>
+                </div>
+              </div>
+              <div class="key-matrix" id="keyMatrix"></div>
+            </div>
+
+            <p class="hint">Select any key or knob direction to assign a new keycode directly to onboard memory.</p>
+          </div>
+
+          <div class="inspector-column">
+            <div class="selection-bar">
+              <div>
+                <span class="micro-label">Selected Target</span>
+                <div class="selection-title" id="selectionTitle">None selected</div>
+              </div>
+              <div class="mono-tag" id="selectionCurrent">—</div>
+            </div>
+
+            <div class="picker-controls">
+              <input class="field" id="keySearch" type="search" placeholder="Search keycodes (e.g. Vol, Mute, KP, RGB, M0)" />
+              <div class="cat-tabs" id="catTabs"></div>
+            </div>
+
+            <div class="keycode-list" id="keycodeList"></div>
+
+            <div class="custom-row">
+              <div>
+                <label class="micro-label" for="customHex">Raw QMK Keycode</label>
+                <div class="custom-input-wrap">
+                  <input class="field mono" id="customHex" type="text" placeholder="0x00A8" maxlength="6" />
+                  <button class="s-btn s-btn-braun s-btn-sm" id="btnApplyHex" disabled>Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIGHTING -->
+      <section class="panel" id="panel-lighting">
+        <div class="open-rows">
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Preview &amp; Persist</h2>
+              <p class="row-desc">Changes stream live over VIA channel <code class="mono">0x03</code>. Click Save to write to EEPROM.</p>
+            </div>
+            <div class="row-actions">
+              <span class="color-swatch" id="colorSwatch"></span>
+              <button class="s-btn s-btn-braun s-btn-sm" id="btnSaveRgb" disabled>Save to Pad</button>
+            </div>
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Effect Mode</h2>
+              <p class="row-desc">QMK RGB Matrix animation index.</p>
+            </div>
+            <select class="field select-field" id="rgbEffect"></select>
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Color</h2>
+              <p class="row-desc">Hex picker synced to QMK Hue / Saturation (<span class="mono" id="rgbHexLabel">#FF0000</span>).</p>
+            </div>
+            <div class="color-controls">
+              <input type="color" id="rgbColorPicker" value="#ff0000" aria-label="RGB color picker" />
+              <div class="slider-group">
+                <label class="slider-label">
+                  <span>Hue</span>
+                  <span class="mono" id="rgbHueVal">0</span>
+                </label>
+                <input type="range" min="0" max="255" value="0" id="rgbHue" />
+              </div>
+              <div class="slider-group">
+                <label class="slider-label">
+                  <span>Sat</span>
+                  <span class="mono" id="rgbSatVal">255</span>
+                </label>
+                <input type="range" min="0" max="255" value="255" id="rgbSat" />
+              </div>
+            </div>
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Brightness</h2>
+              <p class="row-desc">Global backlight intensity (<span class="mono" id="rgbBriVal">255</span> / 255).</p>
+            </div>
+            <input class="range-wide" type="range" min="0" max="255" value="255" id="rgbBri" />
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Effect Speed</h2>
+              <p class="row-desc">Animation speed (<span class="mono" id="rgbSpdVal">127</span> / 255).</p>
+            </div>
+            <input class="range-wide" type="range" min="0" max="255" value="127" id="rgbSpd" />
+          </div>
+        </div>
+        <p class="hint">Stock VIA channel <code class="mono">0x03</code> controls whole-board RGB Matrix only. Per-key custom colors require custom QMK/OpenRGB firmware.</p>
+      </section>
+
+      <!-- MACROS -->
+      <section class="panel" id="panel-macros">
+        <div class="macro-header">
+          <div>
+            <h2 class="row-title">Macro Slots</h2>
+            <p class="row-desc">Plain text macros stored in EK21 onboard buffer (<span class="mono" id="macroBytes">0 / 802 B</span>).</p>
+          </div>
+          <button class="s-btn s-btn-braun s-btn-sm" id="btnSaveMacros" disabled>Write Macros</button>
+        </div>
+        <div class="macro-meter">
+          <div class="macro-meter-fill" id="macroMeterFill"></div>
+        </div>
+        <div class="open-rows" id="macroList"></div>
+      </section>
+
+      <!-- PROFILES -->
+      <section class="panel" id="panel-profiles">
+        <div class="open-rows">
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Export Backup</h2>
+              <p class="row-desc">Save all 4 layers, knob bindings, RGB state, and 16 macros to a local JSON file.</p>
+            </div>
+            <button class="s-btn s-btn-secondary s-btn-sm" id="btnExport" disabled>Export JSON</button>
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Import Profile</h2>
+              <p class="row-desc">Load a saved JSON backup and write it straight to the EK21.</p>
+            </div>
+            <label class="s-btn s-btn-braun s-btn-sm file-btn" id="importLabel">
+              Import JSON
+              <input type="file" id="importFile" accept=".json,application/json" hidden />
+            </label>
+          </div>
+
+          <div class="open-row">
+            <div>
+              <h2 class="row-title">Hardware Info</h2>
+              <p class="row-desc">Detected USB &amp; VIA parameters.</p>
+            </div>
+            <div class="info-grid mono" id="hwInfo">—</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="keycodes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
