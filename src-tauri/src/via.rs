@@ -194,6 +194,30 @@ pub fn validate_key_coords(
     Ok(())
 }
 
+pub fn format_open_error(detail: &str) -> String {
+    let lower = detail.to_ascii_lowercase();
+    if lower.contains("exclusive")
+        || lower.contains("0xe00002c5")
+        || lower.contains("busy")
+        || lower.contains("already open")
+    {
+        format!(
+            "EK21 is already in use. Close any other EK21 Studio window, VIA app, or browser tab using the pad, then click Connect EK21. ({detail})"
+        )
+    } else if lower.contains("not permitted")
+        || lower.contains("0xe00002e2")
+        || lower.contains("permission")
+    {
+        format!(
+            "macOS blocked HID access. Enable EK21 Studio in System Settings → Privacy & Security → Input Monitoring, then reopen. ({detail})"
+        )
+    } else {
+        format!(
+            "Failed to open EK21 HID interface. Close any other app using the pad and verify wired USB mode. ({detail})"
+        )
+    }
+}
+
 pub struct ViaSession {
     device: HidDevice,
     pub info: DeviceInfo,
@@ -232,7 +256,7 @@ impl ViaSession {
 
         let device = target
             .open_device(&api)
-            .map_err(|e| format!("Failed to open EK21 HID interface: {e}"))?;
+            .map_err(|e| format_open_error(&e.to_string()))?;
 
         let mut session = Self {
             device,
@@ -490,6 +514,19 @@ mod tests {
         assert!(validate_key_coords(4, 4, 0, 0).is_err());
         assert!(validate_key_coords(0, 4, 6, 0).is_err());
         assert!(validate_key_coords(0, 4, 0, 4).is_err());
+    }
+
+    #[test]
+    fn open_error_formatting_adds_actionable_hints() {
+        let busy = format_open_error("hid_open_path: (0xE00002C5) exclusive access");
+        assert!(busy.contains("already in use"));
+        assert!(busy.contains("0xE00002C5"));
+
+        let perm = format_open_error("hid_open_path: (0xE00002E2) not permitted");
+        assert!(perm.contains("Input Monitoring"));
+
+        let other = format_open_error("unknown io failure");
+        assert!(other.contains("Close any other app"));
     }
 
     #[test]
