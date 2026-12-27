@@ -1,8 +1,29 @@
 pub mod via;
 
+use serde::Serialize;
+use std::process::Command;
 use std::sync::Mutex;
 use tauri::State;
 use via::{DeviceSnapshot, ProfileData, RgbState, ViaSession};
+
+const ALLOWED_URL_PREFIX: &str = "https://github.com/cjs675/ek21-studio/";
+
+#[derive(Debug, Clone, Serialize)]
+struct AppInfo {
+    version: &'static str,
+    os: &'static str,
+    arch: &'static str,
+}
+
+fn validate_release_url(url: &str) -> Result<(), String> {
+    if url.starts_with(ALLOWED_URL_PREFIX)
+        && !url.chars().any(|c| c.is_control() || c.is_whitespace())
+    {
+        Ok(())
+    } else {
+        Err("Only EK21 Studio GitHub release URLs are allowed.".to_string())
+    }
+}
 
 struct AppState {
     session: Mutex<Option<ViaSession>>,
@@ -93,6 +114,32 @@ fn apply_profile(
     with_session(&state, |s| s.apply_profile(&profile))
 }
 
+#[tauri::command]
+fn get_app_info() -> AppInfo {
+    AppInfo {
+        version: env!("CARGO_PKG_VERSION"),
+        os: std::env::consts::OS,
+        arch: std::env::consts::ARCH,
+    }
+}
+
+#[tauri::command]
+fn open_release_url(url: String) -> Result<(), String> {
+    validate_release_url(&url)?;
+    let opener = if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(target_os = "linux") {
+        "xdg-open"
+    } else {
+        return Err("Opening external links is not supported on this OS.".to_string());
+    };
+    Command::new(opener)
+        .arg(&url)
+        .spawn()
+        .map_err(|e| format!("Failed to open browser: {e}"))?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -109,7 +156,32 @@ pub fn run() {
             save_rgb,
             set_macros,
             apply_profile,
+            get_app_info,
+            open_release_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EK21 Studio");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn release_url_allowlist_blocks_other_origins() {
+        assert!(
+            validate_release_url("https://github.com/cjs675/ek21-studio/releases/tag/v0.1.0")
+                .is_ok()
+        );
+        assert!(validate_release_url(
+            "https://github.com/cjs675/ek21-studio/releases/download/v0.1.0/app.dmg"
+        )
+        .is_ok());
+        assert!(validate_release_url("https://evil.example/app.dmg").is_err());
+        assert!(validate_release_url("https://github.com/cjs675/other/releases").is_err());
+        assert!(validate_release_url("file:///etc/passwd").is_err());
+        assert!(
+            validate_release_url("https://github.com/cjs675/ek21-studio/releases bad").is_err()
+        );
+    }
 }
