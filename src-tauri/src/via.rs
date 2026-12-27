@@ -208,9 +208,15 @@ pub fn format_open_error(detail: &str) -> String {
         || lower.contains("0xe00002e2")
         || lower.contains("permission")
     {
-        format!(
-            "macOS blocked HID access. Enable EK21 Studio in System Settings → Privacy & Security → Input Monitoring, then reopen. ({detail})"
-        )
+        if cfg!(target_os = "linux") {
+            format!(
+                "Linux blocked HID access. Install packaging/99-ek21-studio.rules into /etc/udev/rules.d/, reload udev rules, and replug the EK21. ({detail})"
+            )
+        } else {
+            format!(
+                "macOS blocked HID access. Enable EK21 Studio in System Settings → Privacy & Security → Input Monitoring, then reopen. ({detail})"
+            )
+        }
     } else {
         format!(
             "Failed to open EK21 HID interface. Close any other app using the pad and verify wired USB mode. ({detail})"
@@ -523,7 +529,11 @@ mod tests {
         assert!(busy.contains("0xE00002C5"));
 
         let perm = format_open_error("hid_open_path: (0xE00002E2) not permitted");
-        assert!(perm.contains("Input Monitoring"));
+        if cfg!(target_os = "linux") {
+            assert!(perm.contains("udev"));
+        } else {
+            assert!(perm.contains("Input Monitoring"));
+        }
 
         let other = format_open_error("unknown io failure");
         assert!(other.contains("Close any other app"));
