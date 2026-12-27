@@ -1,6 +1,8 @@
 // Compact Help mini-menu, guide popups, and error detail sheet.
 (() => {
   const WELCOME_KEY = "ek21_studio_seen_welcome_v1";
+  const RELEASES_API = "https://api.github.com/repos/cjs675/ek21-studio/releases/latest";
+  const RELEASES_PAGE = "https://github.com/cjs675/ek21-studio/releases";
 
   const TOPICS = [
     {
@@ -248,6 +250,147 @@
     });
   }
 
+  function parseVersion(tag) {
+    return String(tag || "")
+      .trim()
+      .replace(/^v/i, "")
+      .split(".")
+      .map((n) => parseInt(n, 10) || 0);
+  }
+
+  function compareVersions(a, b) {
+    const pa = parseVersion(a);
+    const pb = parseVersion(b);
+    const len = Math.max(pa.length, pb.length, 3);
+    for (let i = 0; i < len; i++) {
+      const da = pa[i] || 0;
+      const db = pb[i] || 0;
+      if (da !== db) return da > db ? 1 : -1;
+    }
+    return 0;
+  }
+
+  function pickPlatformAssets(assets, os) {
+    const list = Array.isArray(assets) ? assets : [];
+    if (os === "macos") {
+      return list.filter((a) => /\.dmg$/i.test(a.name));
+    }
+    if (os === "linux") {
+      return list.filter((a) => /\.(AppImage|deb)$/i.test(a.name));
+    }
+    return list;
+  }
+
+  async function openExternal(url) {
+    const invoke = window.__TAURI__?.core?.invoke;
+    if (!invoke) return;
+    await invoke("open_release_url", { url });
+  }
+
+  async function getAppInfo() {
+    const invoke = window.__TAURI__?.core?.invoke;
+    if (invoke) {
+      try { return await invoke("get_app_info"); } catch (_) {}
+    }
+    return { version: "0.1.0", os: "macos", arch: "aarch64" };
+  }
+
+  async function checkForUpdates() {
+    const info = await getAppInfo();
+    openModal((box) => {
+      const head = make("div", "modal-head");
+      const titleWrap = make("div");
+      titleWrap.appendChild(make("span", "micro-label", "Updates"));
+      titleWrap.appendChild(make("h2", "modal-title", "Checking GitHub Releases…"));
+      titleWrap.appendChild(make("p", "modal-sub", `Current version: v${info.version}`));
+      const closeX = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
+      closeX.setAttribute("data-focus-close", "true");
+      closeX.addEventListener("click", closeModal);
+      head.append(titleWrap, closeX);
+      box.append(head, make("p", "step-body update-loading", "Contacting api.github.com…"));
+    });
+
+    try {
+      const res = await fetch(RELEASES_API, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!res.ok) throw new Error(`GitHub returned HTTP ${res.status}`);
+      const release = await res.json();
+      const latestTag = release.tag_name || "";
+      const isNewer = compareVersions(latestTag, info.version) > 0;
+      const assets = pickPlatformAssets(release.assets, info.os);
+      const releaseUrl = release.html_url || RELEASES_PAGE;
+
+      openModal((box) => {
+        const head = make("div", "modal-head");
+        const titleWrap = make("div");
+        titleWrap.appendChild(make("span", "micro-label", isNewer ? "Update Available" : "Up to Date"));
+        titleWrap.appendChild(
+          make("h2", "modal-title", isNewer ? `EK21 Studio ${latestTag}` : `You're on the latest (${latestTag || `v${info.version}`})`),
+        );
+        titleWrap.appendChild(make("p", "modal-sub", `Installed: v${info.version} · Platform: ${info.os}/${info.arch}`));
+        const closeX = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
+        closeX.setAttribute("data-focus-close", "true");
+        closeX.addEventListener("click", closeModal);
+        head.append(titleWrap, closeX);
+
+        box.appendChild(head);
+
+        if (isNewer && release.body) {
+          box.appendChild(make("pre", "update-notes mono", release.body.trim()));
+        }
+
+        const foot = make("div", "modal-foot");
+        const nav = make("div", "modal-nav update-assets");
+
+        if (isNewer) {
+          assets.forEach((asset) => {
+            const dl = make("button", "s-btn s-btn-braun s-btn-sm", `Download ${asset.name.split("_").pop() || asset.name}`);
+            dl.title = asset.name;
+            dl.addEventListener("click", () => {
+              openExternal(asset.browser_download_url).catch(() => {});
+            });
+            nav.appendChild(dl);
+          });
+        }
+
+        const viewBtn = make("button", "s-btn s-btn-secondary s-btn-sm", "Open Releases");
+        viewBtn.addEventListener("click", () => {
+          openExternal(releaseUrl).catch(() => {});
+        });
+        nav.appendChild(viewBtn);
+
+        foot.append(
+          make("span", "modal-note", isNewer ? "Downloads open in your browser. Quit the app before replacing it." : "No newer release published on GitHub."),
+          nav,
+        );
+        box.appendChild(foot);
+      });
+    } catch (err) {
+      openModal((box) => {
+        const head = make("div", "modal-head");
+        const titleWrap = make("div");
+        titleWrap.appendChild(make("span", "micro-label", "Update Check Failed"));
+        titleWrap.appendChild(make("h2", "modal-title", "Could not reach GitHub"));
+        const closeX = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
+        closeX.setAttribute("data-focus-close", "true");
+        closeX.addEventListener("click", closeModal);
+        head.append(titleWrap, closeX);
+
+        const errBox = make("pre", "error-detail mono", String(err));
+        const foot = make("div", "modal-foot");
+        const openPage = make("button", "s-btn s-btn-secondary s-btn-sm", "Open Releases");
+        openPage.addEventListener("click", () => {
+          openExternal(RELEASES_PAGE).catch(() => {});
+        });
+        const nav = make("div", "modal-nav");
+        nav.appendChild(openPage);
+        foot.append(make("span", "modal-note", "Check your internet connection or open GitHub Releases manually."), nav);
+        box.append(head, errBox, foot);
+      });
+    }
+  }
+
   function populateMenu() {
     const menu = el("helpMenu");
     if (!menu) return;
@@ -265,7 +408,11 @@
     welcome.type = "button";
     welcome.appendChild(make("span", "menu-item-title", "Show Welcome Tips"));
     welcome.addEventListener("click", openWelcome);
-    menu.append(divider, welcome);
+    const updates = make("button", "menu-item menu-item-compact");
+    updates.type = "button";
+    updates.appendChild(make("span", "menu-item-title", "Check for Updates…"));
+    updates.addEventListener("click", checkForUpdates);
+    menu.append(divider, welcome, updates);
   }
 
   function init() {
@@ -278,6 +425,12 @@
 
     document.querySelectorAll("[data-help-topic]").forEach((btn) => {
       btn.addEventListener("click", () => openTopic(btn.dataset.helpTopic));
+    });
+
+    el("btnCheckUpdates")?.addEventListener("click", checkForUpdates);
+    getAppInfo().then((info) => {
+      const node = el("appVersion");
+      if (node) node.textContent = `v${info.version}`;
     });
 
     document.addEventListener("click", (ev) => {
@@ -304,5 +457,14 @@
     }
   }
 
-  window.EK21_GUIDE = { init, openTopic, openWelcome, openErrorPopup, closeModal };
+  window.EK21_GUIDE = {
+    init,
+    openTopic,
+    openWelcome,
+    openErrorPopup,
+    checkForUpdates,
+    closeModal,
+    compareVersions,
+    pickPlatformAssets,
+  };
 })();

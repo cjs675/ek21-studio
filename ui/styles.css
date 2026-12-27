@@ -886,3 +886,27 @@ input[type="range"] {
   gap: 8px;
   flex-shrink: 0;
 }
+
+.update-loading {
+  margin-top: 14px;
+}
+
+.update-notes {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.update-assets {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
