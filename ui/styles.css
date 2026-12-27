@@ -128,16 +128,27 @@ html, body {
 
 .notice {
   margin-left: auto;
+  font-family: inherit;
   font-size: 12px;
   color: var(--text-secondary);
-  max-width: 420px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  max-width: 560px;
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: default;
 }
 
 .notice.error {
   color: #B91C1C;
+  cursor: pointer;
+}
+
+.notice.error:hover {
+  text-decoration: underline;
 }
 
 .notice.ok {
@@ -667,4 +678,202 @@ input[type="range"] {
   font-size: 11px;
   color: var(--text-muted);
   line-height: 1.5;
+}
+
+/* Help mini-menu & inline triggers */
+.help-wrap {
+  position: relative;
+}
+
+.help-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 280px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-btn);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(26, 26, 30, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+  padding: 4px 0;
+  z-index: 40;
+}
+
+.menu-item {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 9px 14px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: inherit;
+}
+
+.menu-item:hover {
+  background: var(--bg-canvas);
+}
+
+.menu-item-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.menu-item-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 4px 0;
+}
+
+.title-with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-help {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid var(--border-btn);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.inline-help:hover {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+/* Modal Guide & Error Popups */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 30, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-backdrop[hidden], .help-menu[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-btn);
+  border-radius: 8px;
+  padding: 20px 22px;
+  box-shadow: 0 18px 48px rgba(26, 26, 30, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.modal-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.modal-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.guide-steps {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.guide-step {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.guide-step:last-child {
+  border-bottom: none;
+}
+
+.step-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-orange);
+  padding-top: 2px;
+}
+
+.step-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.step-body {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.error-detail {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font-size: 11px;
+  color: #B91C1C;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.modal-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.modal-nav {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
 }

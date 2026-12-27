@@ -18,6 +18,10 @@
       </div>
 
       <div class="topbar-actions">
+        <div class="help-wrap" id="helpWrap">
+          <button class="s-btn s-btn-secondary s-btn-sm help-trigger" id="btnHelp" type="button" aria-haspopup="menu" aria-expanded="false" title="Open Help menu">? Help</button>
+          <div class="help-menu" id="helpMenu" role="menu" hidden></div>
+        </div>
         <button class="s-btn s-btn-secondary s-btn-sm" id="btnRefresh" disabled>Refresh</button>
         <button class="s-btn s-btn-primary s-btn-sm" id="btnConnect">Connect EK21</button>
       </div>
@@ -28,7 +32,7 @@
       <button class="tab" data-tab="lighting" role="tab" aria-selected="false">Lighting</button>
       <button class="tab" data-tab="macros" role="tab" aria-selected="false">Macros</button>
       <button class="tab" data-tab="profiles" role="tab" aria-selected="false">Profiles</button>
-      <span class="notice" id="notice" role="status" aria-live="polite"></span>
+      <button class="notice" id="notice" type="button" role="status" aria-live="polite"></button>
     </nav>
 
     <main class="content">
@@ -42,7 +46,10 @@
 
             <div class="pad-chassis" aria-label="EK21 physical layout">
               <div class="encoder-bar">
-                <span class="micro-label">Encoder 0</span>
+                <div class="title-with-help">
+                  <span class="micro-label">Encoder 0</span>
+                  <button class="inline-help" type="button" data-help-topic="keymap" title="Layers &amp; knob help">?</button>
+                </div>
                 <div class="encoder-buttons">
                   <button class="enc-btn" id="encCcw" data-enc="ccw" title="Rotate counter-clockwise">
                     <span class="enc-dir">CCW ↺</span>
@@ -94,7 +101,10 @@
         <div class="open-rows">
           <div class="open-row">
             <div>
-              <h2 class="row-title">Preview &amp; Persist</h2>
+              <div class="title-with-help">
+                <h2 class="row-title">Preview &amp; Persist</h2>
+                <button class="inline-help" type="button" data-help-topic="lighting" title="Lighting &amp; EEPROM help">?</button>
+              </div>
               <p class="row-desc">Changes stream live over VIA channel <code class="mono">0x03</code>. Click Save to write to EEPROM.</p>
             </div>
             <div class="row-actions">
@@ -158,7 +168,10 @@
       <section class="panel" id="panel-macros">
         <div class="macro-header">
           <div>
-            <h2 class="row-title">Macro Slots</h2>
+            <div class="title-with-help">
+              <h2 class="row-title">Macro Slots</h2>
+              <button class="inline-help" type="button" data-help-topic="macros" title="Macros help">?</button>
+            </div>
             <p class="row-desc">Plain text macros stored in EK21 onboard buffer (<span class="mono" id="macroBytes">0 / 802 B</span>).</p>
           </div>
           <button class="s-btn s-btn-braun s-btn-sm" id="btnSaveMacros" disabled>Write Macros</button>
@@ -174,7 +187,10 @@
         <div class="open-rows">
           <div class="open-row">
             <div>
-              <h2 class="row-title">Export Backup</h2>
+              <div class="title-with-help">
+                <h2 class="row-title">Export Backup</h2>
+                <button class="inline-help" type="button" data-help-topic="profiles" title="Profiles &amp; backup help">?</button>
+              </div>
               <p class="row-desc">Save all 4 layers, knob bindings, RGB state, and 16 macros to a local JSON file.</p>
             </div>
             <button class="s-btn s-btn-secondary s-btn-sm" id="btnExport" disabled>Export JSON</button>
@@ -203,7 +219,12 @@
     </main>
   </div>
 
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" id="modalContent"></div>
+  </div>
+
   <script src="keycodes.js"></script>
+  <script src="guide.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

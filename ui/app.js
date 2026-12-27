@@ -9,6 +9,7 @@
     activeCategory: "Numpad",
     selected: null, // { type: "key", row, col } | { type: "enc", dir: "ccw" | "cw" }
     rgbTimer: null,
+    lastError: "",
   };
 
   const el = (id) => document.getElementById(id);
@@ -16,7 +17,9 @@
   function setNotice(msg, kind = "") {
     const node = el("notice");
     node.textContent = msg;
+    node.title = kind === "error" ? `${msg}\n(Click for full details)` : msg;
     node.className = "notice" + (kind ? ` ${kind}` : "");
+    state.lastError = kind === "error" ? msg : "";
   }
 
   // Color helpers (QMK H/S in 0..255, V=255 -> #rrggbb)
@@ -381,6 +384,9 @@
     });
 
     el("btnConnect").addEventListener("click", toggleConnect);
+    el("notice").addEventListener("click", () => {
+      if (state.lastError) window.EK21_GUIDE?.openErrorPopup(state.lastError);
+    });
     el("btnRefresh").addEventListener("click", async () => {
       try {
         setNotice("Refreshing…");
@@ -505,6 +511,7 @@
   renderMacros();
   updateConnectedUi();
   wireEvents();
+  window.EK21_GUIDE?.init();
 
   // Auto-connect if running inside Tauri and pad is already attached.
   if (invoke) {
