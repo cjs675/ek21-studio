@@ -1,9 +1,9 @@
 // QMK/VIA v12 keycode catalog & human-readable labels.
 (() => {
   const BASIC = [
-    [0x0000, "KC_NO"], [0x0001, "▽ TRNS"],
-    [0x0029, "Esc"], [0x002B, "Tab"], [0x002A, "Bksp"], [0x0028, "Enter"], [0x002C, "Space"],
-    [0x004C, "Del"], [0x0049, "Ins"], [0x004A, "Home"], [0x004D, "End"], [0x004B, "PgUp"], [0x004E, "PgDn"],
+    [0x0000, "Nothing"], [0x0001, "Same as Base"],
+    [0x0029, "Esc"], [0x002B, "Tab"], [0x002A, "Delete ⌫"], [0x0028, "Return"], [0x002C, "Space"],
+    [0x004C, "Fwd Del"], [0x0049, "Insert"], [0x004A, "Home"], [0x004D, "End"], [0x004B, "Pg Up"], [0x004E, "Pg Dn"],
     [0x0050, "←"], [0x004F, "→"], [0x0052, "↑"], [0x0051, "↓"],
     [0x0004, "A"], [0x0005, "B"], [0x0006, "C"], [0x0007, "D"], [0x0008, "E"], [0x0009, "F"],
     [0x000A, "G"], [0x000B, "H"], [0x000C, "I"], [0x000D, "J"], [0x000E, "K"], [0x000F, "L"],
@@ -15,41 +15,41 @@
     [0x003A, "F1"], [0x003B, "F2"], [0x003C, "F3"], [0x003D, "F4"], [0x003E, "F5"], [0x003F, "F6"],
     [0x0040, "F7"], [0x0041, "F8"], [0x0042, "F9"], [0x0043, "F10"], [0x0044, "F11"], [0x0045, "F12"],
     [0x0068, "F13"], [0x0069, "F14"], [0x006A, "F15"], [0x006B, "F16"], [0x006C, "F17"], [0x006D, "F18"],
-    [0x00E0, "LCtrl"], [0x00E1, "LShift"], [0x00E2, "LAlt"], [0x00E3, "LGui"],
-    [0x00E4, "RCtrl"], [0x00E5, "RShift"], [0x00E6, "RAlt"], [0x00E7, "RGui"],
+    [0x00E0, "Left Ctrl"], [0x00E1, "Left Shift"], [0x00E2, "Left Opt"], [0x00E3, "Left Cmd"],
+    [0x00E4, "Right Ctrl"], [0x00E5, "Right Shift"], [0x00E6, "Right Opt"], [0x00E7, "Right Cmd"],
     [0x002D, "-"], [0x002E, "="], [0x002F, "["], [0x0030, "]"], [0x0031, "\\"],
     [0x0033, ";"], [0x0034, "'"], [0x0035, "`"], [0x0036, ","], [0x0037, "."], [0x0038, "/"],
   ];
 
   const NUMPAD = [
-    [0x0053, "NumLk"], [0x0054, "KP /"], [0x0055, "KP *"], [0x0056, "KP -"],
-    [0x0057, "KP +"], [0x0058, "KP Ent"], [0x0063, "KP ."],
-    [0x0062, "KP 0"], [0x0059, "KP 1"], [0x005A, "KP 2"], [0x005B, "KP 3"],
-    [0x005C, "KP 4"], [0x005D, "KP 5"], [0x005E, "KP 6"],
-    [0x005F, "KP 7"], [0x0060, "KP 8"], [0x0061, "KP 9"],
+    [0x0053, "Clear"], [0x0054, "÷"], [0x0055, "×"], [0x0056, "−"],
+    [0x0057, "+"], [0x0058, "Enter"], [0x0063, "."],
+    [0x0062, "0"], [0x0059, "1"], [0x005A, "2"], [0x005B, "3"],
+    [0x005C, "4"], [0x005D, "5"], [0x005E, "6"],
+    [0x005F, "7"], [0x0060, "8"], [0x0061, "9"],
   ];
 
   const MEDIA = [
-    [0x00A8, "Mute"], [0x00A9, "Vol +"], [0x00AA, "Vol -"],
-    [0x00AB, "Next"], [0x00AC, "Prev"], [0x00AD, "Stop"], [0x00AE, "Play"],
-    [0x00BD, "Bri +"], [0x00BE, "Bri -"],
+    [0x00A8, "Mute"], [0x00A9, "Vol +"], [0x00AA, "Vol −"],
+    [0x00AB, "Next Track"], [0x00AC, "Prev Track"], [0x00AD, "Stop"], [0x00AE, "Play / Pause"],
+    [0x00BD, "Screen +"], [0x00BE, "Screen −"],
   ];
 
   const LAYERS = [
-    [0x5200, "TO(0)"], [0x5201, "TO(1)"], [0x5202, "TO(2)"], [0x5203, "TO(3)"],
-    [0x5220, "MO(0)"], [0x5221, "MO(1)"], [0x5222, "MO(2)"], [0x5223, "MO(3)"],
-    [0x5260, "TG(0)"], [0x5261, "TG(1)"], [0x5262, "TG(2)"], [0x5263, "TG(3)"],
+    [0x5200, "Go Win"], [0x5201, "Go Mac"], [0x5202, "Go Win Fn"], [0x5203, "Go Mac Fn"],
+    [0x5220, "Hold Win"], [0x5221, "Hold Mac"], [0x5222, "Hold Win Fn"], [0x5223, "Hold Mac Fn"],
+    [0x5260, "Toggle Win"], [0x5261, "Toggle Mac"], [0x5262, "Toggle Win Fn"], [0x5263, "Toggle Mac Fn"],
   ];
 
   const RGB = [
-    [0x7820, "RM_TOGG"], [0x7821, "RM_NEXT"], [0x7822, "RM_PREV"],
-    [0x7823, "RM_HUE+"], [0x7824, "RM_HUE-"],
-    [0x7825, "RM_VAL+"], [0x7826, "RM_VAL-"],
-    [0x7827, "RM_SPD+"], [0x7828, "RM_SPD-"],
-    [0x7829, "RM_SAT+"], [0x782A, "RM_SAT-"],
+    [0x7820, "RGB On/Off"], [0x7821, "Next Effect"], [0x7822, "Prev Effect"],
+    [0x7823, "Color +"], [0x7824, "Color −"],
+    [0x7825, "Bright +"], [0x7826, "Bright −"],
+    [0x7827, "Speed +"], [0x7828, "Speed −"],
+    [0x7829, "Vivid +"], [0x782A, "Vivid −"],
   ];
 
-  const MACROS = Array.from({ length: 16 }, (_, i) => [0x7700 + i, `M${i}`]);
+  const MACROS = Array.from({ length: 16 }, (_, i) => [0x7700 + i, `Macro ${i + 1}`]);
 
   const SHORTCUTS = [
     [0x0806, "Cmd+C"], [0x0819, "Cmd+V"], [0x081B, "Cmd+X"],
@@ -64,12 +64,90 @@
     0x7E01: "BT 2",
     0x7E02: "BT 3",
     0x7E03: "2.4G",
-    0x7E05: "Win/Mac",
-    0x7E08: "Batt",
+    0x7E05: "Win / Mac",
+    0x7E08: "Battery",
     0x7E09: "Reset",
-    0x7E0B: "USB",
-    0x7E0D: "FN Lock",
+    0x7E0B: "Wired USB",
+    0x7E0D: "Fn Lock",
   };
+
+  // Power-user search aliases so old QMK names (KP, MO(3), RM_NEXT, M0) still match.
+  const SEARCH_ALIASES = {
+    0x0053: "numlk num lock clear",
+    0x0054: "kp / divide slash",
+    0x0055: "kp * multiply star",
+    0x0056: "kp - minus subtract",
+    0x0057: "kp + plus add",
+    0x0058: "kp ent enter return",
+    0x0063: "kp . dot decimal",
+    0x0000: "kc_no empty disabled",
+    0x0001: "trns transparent",
+    0x002A: "bksp backspace delete",
+    0x00E0: "lctrl control",
+    0x00E1: "lshift shift",
+    0x00E2: "lalt option alt",
+    0x00E3: "lgui command cmd win",
+    0x7820: "rm_togg rgb toggle",
+    0x7821: "rm_next rgb mode",
+    0x7822: "rm_prev rgb mode",
+    0x7823: "rm_hue+ hue color",
+    0x7824: "rm_hue- hue color",
+    0x7825: "rm_val+ brightness",
+    0x7826: "rm_val- brightness",
+    0x7827: "rm_spd+ speed",
+    0x7828: "rm_spd- speed",
+    0x7829: "rm_sat+ saturation vivid",
+    0x782A: "rm_sat- saturation vivid",
+  };
+
+  const KEY_POSITIONS = {
+    "0,0": "Knob Press",
+    "0,1": "Top Row · Fn Key",
+    "0,2": "Top Row · Key 3",
+    "0,3": "Top Row · Key 4",
+    "1,0": "Row 2 · Key 1",
+    "1,1": "Row 2 · Key 2",
+    "1,2": "Row 2 · Key 3",
+    "1,3": "Row 2 · Key 4",
+    "2,0": "Row 3 · Key 1",
+    "2,1": "Row 3 · Key 2",
+    "2,2": "Row 3 · Key 3",
+    "2,3": "Tall + Key",
+    "3,0": "Row 4 · Key 1",
+    "3,1": "Row 4 · Key 2",
+    "3,2": "Row 4 · Key 3",
+    "4,0": "Row 5 · Key 1",
+    "4,2": "Row 5 · Key 2",
+    "4,3": "Row 5 · Key 3",
+    "5,0": "Wide 0 Key",
+    "5,1": "Bottom Row · Dot Key",
+    "5,2": "Tall Enter Key",
+  };
+
+  const LAYER_NAMES = ["Win", "Mac", "Win Fn", "Mac Fn"];
+
+  function formatKeycode(code) {
+    if (LABEL_MAP.has(code)) return LABEL_MAP.get(code);
+    if (code >= 0x7700 && code <= 0x770F) return `Macro ${code - 0x7700 + 1}`;
+    return `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
+  }
+
+  function formatKeyPosition(row, col) {
+    return KEY_POSITIONS[`${row},${col}`] || `Key (${row}, ${col})`;
+  }
+
+  function matchesSearch(code, label, query) {
+    if (!query) return true;
+    const q = query.toLowerCase();
+    if (label.toLowerCase().includes(q) || hex(code).toLowerCase().includes(q)) return true;
+    if (SEARCH_ALIASES[code]?.includes(q)) return true;
+    if (code >= 0x5200 && code <= 0x5203 && `to(${code - 0x5200})`.includes(q)) return true;
+    if (code >= 0x5220 && code <= 0x5223 && `mo(${code - 0x5220})`.includes(q)) return true;
+    if (code >= 0x5260 && code <= 0x5263 && `tg(${code - 0x5260})`.includes(q)) return true;
+    if (code >= 0x7700 && code <= 0x770F && `m${code - 0x7700}`.includes(q)) return true;
+    if (code >= 0x0059 && code <= 0x0062 && "kp numpad".includes(q)) return true;
+    return false;
+  }
 
   const CATEGORIES = {
     Numpad: NUMPAD,
@@ -86,12 +164,6 @@
     list.forEach(([code, label]) => LABEL_MAP.set(code, label));
   });
   Object.entries(VENDOR_LABELS).forEach(([k, v]) => LABEL_MAP.set(Number(k), v));
-
-  function formatKeycode(code) {
-    if (LABEL_MAP.has(code)) return LABEL_MAP.get(code);
-    if (code >= 0x7700 && code <= 0x770F) return `M${code - 0x7700}`;
-    return `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
-  }
 
   function hex(code) {
     return `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
@@ -265,17 +337,15 @@
       return `Toggle ${LAYER_NAMES[n] || `Layer ${n}`} on or off`;
     }
     if (code >= 0x7700 && code <= 0x770F) {
-      return `Play text macro stored in slot M${code - 0x7700}`;
+      return `Play text saved in Macro ${code - 0x7700 + 1} (Macros tab)`;
     }
     if (code >= 0x0004 && code <= 0x001D) return `Letter ${formatKeycode(code)}`;
     if (code >= 0x001E && code <= 0x0027) return `Number row ${formatKeycode(code)}`;
     if (code >= 0x003A && code <= 0x0045) return `Function key ${formatKeycode(code)}`;
-    if (code >= 0x0068 && code <= 0x006D) return `Extended function key ${formatKeycode(code)}`;
+    if (code >= 0x0068 && code <= 0x006D) return `Extra trigger key ${formatKeycode(code)} (great for app shortcuts)`;
     if (code >= 0x00E0 && code <= 0x00E7) return `Modifier key (${formatKeycode(code)})`;
     return `Custom QMK keycode (${hex(code)})`;
   }
-
-  const LAYER_NAMES = ["L0 · Win", "L1 · Mac", "L2 · Win Fn", "L3 · Mac Fn"];
 
   window.EK21_DATA = {
     CATEGORIES,
@@ -283,6 +353,8 @@
     LAYOUT_CELLS,
     LAYER_NAMES,
     formatKeycode,
+    formatKeyPosition,
+    matchesSearch,
     describeKeycode,
     hex,
   };
