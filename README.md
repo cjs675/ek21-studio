@@ -1,6 +1,12 @@
 # EK21 Studio
 
-Minimal macOS desktop configurator for the **Epomaker EK21** (`RDMCTMZT` post-July-2025 batch, `0x36B0:0x3066`, VIA protocol `v12`), built with **Tauri v2** and **Rust `hidapi`**.
+[![CI](https://github.com/cjs675/ek21-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/cjs675/ek21-studio/actions/workflows/ci.yml)
+[![Release](https://github.com/cjs675/ek21-studio/actions/workflows/release.yml/badge.svg)](https://github.com/cjs675/ek21-studio/actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/cjs675/ek21-studio?style=flat-square&color=E65100)](https://github.com/cjs675/ek21-studio/releases/latest)
+[![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-5C5B64?style=flat-square)](https://github.com/cjs675/ek21-studio/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/github/license/cjs675/ek21-studio?style=flat-square&color=1A1A1E)](LICENSE)
+
+Minimal macOS & Linux desktop configurator for the **Epomaker EK21** (`RDMCTMZT` post-July-2025 batch, `0x36B0:0x3066`, VIA protocol `v12`), built with **Tauri v2** and **Rust `hidapi`**.
 
 No browser, no npm/node, no background daemon. Settings write straight to the pad's onboard memory.
 
