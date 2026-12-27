@@ -24,6 +24,14 @@ Plug the EK21 in **wired USB mode**, then:
 make run
 ```
 
+Or build a local drag-to-Applications `.dmg`:
+
+```sh
+make dmg
+```
+
+Outputs `dist/EK21-Studio-0.1.0.dmg` using the built-in macOS `hdiutil` (no extra CLI installs needed).
+
 Or run the checks:
 
 ```sh

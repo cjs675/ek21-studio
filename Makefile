@@ -1,4 +1,4 @@
-.PHONY: check test clippy fmt run build
+.PHONY: check test clippy fmt run build dmg
 
 MANIFEST := src-tauri/Cargo.toml
 
@@ -18,3 +18,6 @@ run:
 
 build:
 	cargo build --manifest-path $(MANIFEST) --release
+
+dmg: build
+	./scripts/package-dmg.sh
