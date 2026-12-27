@@ -48,16 +48,16 @@
             <div class="pad-chassis" aria-label="EK21 physical layout">
               <div class="encoder-bar">
                 <div class="title-with-help">
-                  <span class="micro-label">Encoder 0</span>
+                  <span class="micro-label">Knob</span>
                   <button class="inline-help" type="button" data-help-topic="keymap" title="Layers &amp; knob help">?</button>
                 </div>
                 <div class="encoder-buttons">
-                  <button class="enc-btn" id="encCcw" data-enc="ccw" title="Rotate counter-clockwise">
-                    <span class="enc-dir">CCW ↺</span>
+                  <button class="enc-btn" id="encCcw" data-enc="ccw" title="Turn knob left">
+                    <span class="enc-dir">Turn Left ↺</span>
                     <span class="enc-code" id="encCcwLabel">—</span>
                   </button>
-                  <button class="enc-btn" id="encCw" data-enc="cw" title="Rotate clockwise">
-                    <span class="enc-dir">CW ↻</span>
+                  <button class="enc-btn" id="encCw" data-enc="cw" title="Turn knob right">
+                    <span class="enc-dir">Turn Right ↻</span>
                     <span class="enc-code" id="encCwLabel">—</span>
                   </button>
                 </div>
@@ -79,21 +79,19 @@
             </div>
 
             <div class="picker-controls">
-              <input class="field" id="keySearch" type="search" placeholder="Search keycodes (e.g. Vol, Mute, KP, RGB, M0)" />
+              <input class="field" id="keySearch" type="search" placeholder="Search keys (e.g. Volume, Mute, Enter, Macro 1, RGB)" />
               <div class="cat-tabs" id="catTabs"></div>
             </div>
 
             <div class="keycode-list" id="keycodeList"></div>
 
-            <div class="custom-row">
-              <div>
-                <label class="micro-label" for="customHex">Raw QMK Keycode</label>
-                <div class="custom-input-wrap">
-                  <input class="field mono" id="customHex" type="text" placeholder="0x00A8" maxlength="6" />
-                  <button class="s-btn s-btn-braun s-btn-sm" id="btnApplyHex" disabled>Apply</button>
-                </div>
+            <details class="advanced-hex">
+              <summary class="micro-label">Advanced: Raw Hex Code</summary>
+              <div class="custom-input-wrap">
+                <input class="field mono" id="customHex" type="text" placeholder="0x00A8" maxlength="6" />
+                <button class="s-btn s-btn-braun s-btn-sm" id="btnApplyHex" disabled>Apply</button>
               </div>
-            </div>
+            </details>
           </div>
         </div>
       </section>

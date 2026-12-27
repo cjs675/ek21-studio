@@ -1,5 +1,15 @@
 (() => {
-  const { CATEGORIES, RGB_EFFECTS, LAYOUT_CELLS, LAYER_NAMES, formatKeycode, describeKeycode, hex } = window.EK21_DATA;
+  const {
+    CATEGORIES,
+    RGB_EFFECTS,
+    LAYOUT_CELLS,
+    LAYER_NAMES,
+    formatKeycode,
+    formatKeyPosition,
+    matchesSearch,
+    describeKeycode,
+    hex,
+  } = window.EK21_DATA;
   const invoke = window.__TAURI__?.core?.invoke;
 
   const state = {
@@ -183,13 +193,15 @@
     if (state.selected.type === "key") {
       const { row, col } = state.selected;
       const code = layerData ? layerData.keys[row][col] : 0;
-      title.textContent = `L${state.activeLayer} · Key (${row}, ${col})` + (row === 0 && col === 0 ? " · Knob Press" : "");
+      const layerName = LAYER_NAMES[state.activeLayer] || `Layer ${state.activeLayer + 1}`;
+      title.textContent = `${layerName} · ${formatKeyPosition(row, col)}`;
       cur.textContent = layerData ? `${formatKeycode(code)} · ${hex(code)}` : "—";
       el("customHex").value = layerData ? hex(code) : "";
     } else {
       const dir = state.selected.dir;
       const code = layerData ? layerData.encoder[dir] : 0;
-      title.textContent = `L${state.activeLayer} · Knob ${dir.toUpperCase()}`;
+      const layerName = LAYER_NAMES[state.activeLayer] || `Layer ${state.activeLayer + 1}`;
+      title.textContent = `${layerName} · Knob ${dir === "cw" ? "Turn Right" : "Turn Left"}`;
       cur.textContent = layerData ? `${formatKeycode(code)} · ${hex(code)}` : "—";
       el("customHex").value = layerData ? hex(code) : "";
     }
@@ -220,7 +232,7 @@
     if (query) {
       items = Object.values(CATEGORIES)
         .flat()
-        .filter(([code, label]) => label.toLowerCase().includes(query) || hex(code).toLowerCase().includes(query));
+        .filter(([code, label]) => matchesSearch(code, label, query));
     } else {
       items = CATEGORIES[state.activeCategory] || [];
     }
@@ -327,7 +339,7 @@
 
       const slot = document.createElement("span");
       slot.className = "macro-slot";
-      slot.textContent = `M${i}`;
+      slot.textContent = `Macro ${i + 1}`;
 
       const input = document.createElement("input");
       input.type = "text";

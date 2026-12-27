@@ -559,6 +559,12 @@ html, body {
   background: var(--bg-hover);
 }
 
+.advanced-hex summary {
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 0;
+}
+
 .custom-input-wrap {
   display: flex;
   gap: 8px;
@@ -680,7 +686,7 @@ input[type="range"] {
 
 .macro-row {
   display: grid;
-  grid-template-columns: 56px 1fr 48px;
+  grid-template-columns: 74px 1fr 48px;
   align-items: center;
   gap: 12px;
   padding: 10px 0;
