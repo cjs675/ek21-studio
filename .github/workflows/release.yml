@@ -59,11 +59,13 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           projectPath: .
           args: ${{ matrix.args }}
+          includeUpdaterJson: true
           tagName: v__VERSION__
           releaseName: "EK21 Studio v__VERSION__"
-          releaseBody: "Cross-platform release of EK21 Studio (macOS arm64 `.dmg`, Linux `.deb` & `.AppImage`). On Linux, install `packaging/99-ek21-studio.rules` for non-root HID access."
+          releaseBody: "Cross-platform release of EK21 Studio (macOS arm64 `.dmg`, Linux `.deb` & `.AppImage`). On Linux, install `packaging/99-ek21-studio.rules` for non-root HID access. On macOS, run `xattr -cr \"/Applications/EK21 Studio.app\"` if Gatekeeper reports the downloaded app as damaged."
           releaseDraft: false
           prerelease: false

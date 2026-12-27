@@ -3,7 +3,8 @@ pub mod via;
 use serde::Serialize;
 use std::process::Command;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{AppHandle, State};
+use tauri_plugin_updater::UpdaterExt;
 use via::{DeviceSnapshot, ProfileData, RgbState, ViaSession};
 
 const ALLOWED_URL_PREFIX: &str = "https://github.com/cjs675/ek21-studio/";
@@ -13,6 +14,14 @@ struct AppInfo {
     version: &'static str,
     os: &'static str,
     arch: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct UpdateInfo {
+    available: bool,
+    current_version: String,
+    version: Option<String>,
+    notes: Option<String>,
 }
 
 fn validate_release_url(url: &str) -> Result<(), String> {
@@ -140,9 +149,54 @@ fn open_release_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+async fn check_app_update(app: AppHandle) -> Result<UpdateInfo, String> {
+    let updater = app
+        .updater()
+        .map_err(|e| format!("Updater init failed: {e}"))?;
+    let current_version = env!("CARGO_PKG_VERSION").to_string();
+    match updater
+        .check()
+        .await
+        .map_err(|e| format!("Update check failed: {e}"))?
+    {
+        Some(update) => Ok(UpdateInfo {
+            available: true,
+            current_version,
+            version: Some(update.version),
+            notes: update.body,
+        }),
+        None => Ok(UpdateInfo {
+            available: false,
+            current_version,
+            version: None,
+            notes: None,
+        }),
+    }
+}
+
+#[tauri::command]
+async fn install_app_update(app: AppHandle) -> Result<(), String> {
+    let updater = app
+        .updater()
+        .map_err(|e| format!("Updater init failed: {e}"))?;
+    let update = updater
+        .check()
+        .await
+        .map_err(|e| format!("Update check failed: {e}"))?
+        .ok_or_else(|| "Already on the latest version.".to_string())?;
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| format!("Update install failed: {e}"))?;
+    app.restart();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppState {
             session: Mutex::new(None),
         })
@@ -158,6 +212,8 @@ pub fn run() {
             apply_profile,
             get_app_info,
             open_release_url,
+            check_app_update,
+            install_app_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running EK21 Studio");

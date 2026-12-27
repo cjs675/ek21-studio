@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Default capability for EK21 Studio",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default", "process:allow-restart"]
 }

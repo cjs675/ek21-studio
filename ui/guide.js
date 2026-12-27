@@ -1,7 +1,6 @@
 // Compact Help mini-menu, guide popups, and error detail sheet.
 (() => {
   const WELCOME_KEY = "ek21_studio_seen_welcome_v1";
-  const RELEASES_API = "https://api.github.com/repos/cjs675/ek21-studio/releases/latest";
   const RELEASES_PAGE = "https://github.com/cjs675/ek21-studio/releases";
 
   const TOPICS = [
@@ -296,37 +295,33 @@
   }
 
   async function checkForUpdates() {
+    const invoke = window.__TAURI__?.core?.invoke;
     const info = await getAppInfo();
     openModal((box) => {
       const head = make("div", "modal-head");
       const titleWrap = make("div");
       titleWrap.appendChild(make("span", "micro-label", "Updates"));
-      titleWrap.appendChild(make("h2", "modal-title", "Checking GitHub Releases…"));
+      titleWrap.appendChild(make("h2", "modal-title", "Checking for updates…"));
       titleWrap.appendChild(make("p", "modal-sub", `Current version: v${info.version}`));
       const closeX = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
       closeX.setAttribute("data-focus-close", "true");
       closeX.addEventListener("click", closeModal);
       head.append(titleWrap, closeX);
-      box.append(head, make("p", "step-body update-loading", "Contacting api.github.com…"));
+      box.append(head, make("p", "step-body update-loading", "Checking signed GitHub release manifest…"));
     });
 
     try {
-      const res = await fetch(RELEASES_API, {
-        headers: { Accept: "application/vnd.github+json" },
-      });
-      if (!res.ok) throw new Error(`GitHub returned HTTP ${res.status}`);
-      const release = await res.json();
-      const latestTag = release.tag_name || "";
-      const isNewer = compareVersions(latestTag, info.version) > 0;
-      const assets = pickPlatformAssets(release.assets, info.os);
-      const releaseUrl = release.html_url || RELEASES_PAGE;
+      if (!invoke) throw new Error("Tauri updater unavailable outside the desktop app.");
+      const result = await invoke("check_app_update");
+      const isNewer = Boolean(result.available);
+      const latestTag = result.version ? `v${String(result.version).replace(/^v/i, "")}` : `v${info.version}`;
 
       openModal((box) => {
         const head = make("div", "modal-head");
         const titleWrap = make("div");
         titleWrap.appendChild(make("span", "micro-label", isNewer ? "Update Available" : "Up to Date"));
         titleWrap.appendChild(
-          make("h2", "modal-title", isNewer ? `EK21 Studio ${latestTag}` : `You're on the latest (${latestTag || `v${info.version}`})`),
+          make("h2", "modal-title", isNewer ? `EK21 Studio ${latestTag}` : `You're on the latest (v${info.version})`),
         );
         titleWrap.appendChild(make("p", "modal-sub", `Installed: v${info.version} · Platform: ${info.os}/${info.arch}`));
         const closeX = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
@@ -336,32 +331,55 @@
 
         box.appendChild(head);
 
-        if (isNewer && release.body) {
-          box.appendChild(make("pre", "update-notes mono", release.body.trim()));
+        if (isNewer && result.notes) {
+          box.appendChild(make("pre", "update-notes mono", result.notes.trim()));
         }
 
         const foot = make("div", "modal-foot");
         const nav = make("div", "modal-nav update-assets");
 
         if (isNewer) {
-          assets.forEach((asset) => {
-            const dl = make("button", "s-btn s-btn-braun s-btn-sm", `Download ${asset.name.split("_").pop() || asset.name}`);
-            dl.title = asset.name;
-            dl.addEventListener("click", () => {
-              openExternal(asset.browser_download_url).catch(() => {});
-            });
-            nav.appendChild(dl);
+          const installBtn = make("button", "s-btn s-btn-braun s-btn-sm", "Install & Relaunch");
+          installBtn.addEventListener("click", async () => {
+            installBtn.disabled = true;
+            installBtn.textContent = "Downloading…";
+            closeX.disabled = true;
+            try {
+              await invoke("install_app_update");
+            } catch (err) {
+              openModal((errBoxWrap) => {
+                const eh = make("div", "modal-head");
+                const ew = make("div");
+                ew.appendChild(make("span", "micro-label", "Install Failed"));
+                ew.appendChild(make("h2", "modal-title", "Could not apply update"));
+                const ec = make("button", "s-btn s-btn-secondary s-btn-sm", "Close");
+                ec.setAttribute("data-focus-close", "true");
+                ec.addEventListener("click", closeModal);
+                eh.append(ew, ec);
+                const pre = make("pre", "error-detail mono", String(err));
+                const ef = make("div", "modal-foot");
+                const openPage = make("button", "s-btn s-btn-secondary s-btn-sm", "Open Releases");
+                openPage.addEventListener("click", () => {
+                  openExternal(RELEASES_PAGE).catch(() => {});
+                });
+                const en = make("div", "modal-nav");
+                en.appendChild(openPage);
+                ef.append(make("span", "modal-note", "Linux .deb installs require manual dpkg update."), en);
+                errBoxWrap.append(eh, pre, ef);
+              });
+            }
           });
+          nav.appendChild(installBtn);
         }
 
         const viewBtn = make("button", "s-btn s-btn-secondary s-btn-sm", "Open Releases");
         viewBtn.addEventListener("click", () => {
-          openExternal(releaseUrl).catch(() => {});
+          openExternal(RELEASES_PAGE).catch(() => {});
         });
         nav.appendChild(viewBtn);
 
         foot.append(
-          make("span", "modal-note", isNewer ? "Downloads open in your browser. Quit the app before replacing it." : "No newer release published on GitHub."),
+          make("span", "modal-note", isNewer ? "Signed update verified automatically before relaunch." : "No newer signed release published on GitHub."),
           nav,
         );
         box.appendChild(foot);
@@ -385,7 +403,7 @@
         });
         const nav = make("div", "modal-nav");
         nav.appendChild(openPage);
-        foot.append(make("span", "modal-note", "Check your internet connection or open GitHub Releases manually."), nav);
+        foot.append(make("span", "modal-note", "Releases published before v0.1.2 don't have latest.json yet."), nav);
         box.append(head, errBox, foot);
       });
     }
