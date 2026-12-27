@@ -1,5 +1,5 @@
 (() => {
-  const { CATEGORIES, RGB_EFFECTS, LAYOUT_CELLS, LAYER_NAMES, formatKeycode, hex } = window.EK21_DATA;
+  const { CATEGORIES, RGB_EFFECTS, LAYOUT_CELLS, LAYER_NAMES, formatKeycode, describeKeycode, hex } = window.EK21_DATA;
   const invoke = window.__TAURI__?.core?.invoke;
 
   const state = {
@@ -130,6 +130,7 @@
       label.className = "kc-label";
       const code = layerData ? layerData.keys[cell.row][cell.col] : 0;
       label.textContent = layerData ? (cell.knob ? `⏣\n${formatKeycode(code)}` : formatKeycode(code)) : "—";
+      btn.title = layerData ? `${formatKeycode(code)} · ${hex(code)} — ${describeKeycode(code)}` : "";
 
       btn.appendChild(pos);
       btn.appendChild(label);
@@ -149,12 +150,29 @@
     el("encCw").classList.toggle("selected", state.selected?.type === "enc" && state.selected.dir === "cw");
   }
 
+  function currentSelectionDesc() {
+    if (!state.selected) return "Pick a key or knob direction to inspect its function.";
+    const layerData = state.snapshot?.layers?.[state.activeLayer];
+    if (!layerData) {
+      return state.selected.type === "key"
+        ? "Connect EK21 to read this key."
+        : "Connect EK21 to read this binding.";
+    }
+    const code =
+      state.selected.type === "key"
+        ? layerData.keys[state.selected.row][state.selected.col]
+        : layerData.encoder[state.selected.dir];
+    return describeKeycode(code);
+  }
+
   function renderSelection() {
     const title = el("selectionTitle");
+    const desc = el("selectionDesc");
     const cur = el("selectionCurrent");
     const layerData = state.snapshot?.layers?.[state.activeLayer];
 
     el("btnApplyHex").disabled = !state.connected || !state.selected;
+    desc.textContent = currentSelectionDesc();
 
     if (!state.selected) {
       title.textContent = "None selected";
@@ -208,10 +226,17 @@
     }
 
     items.forEach(([code, label]) => {
+      const info = describeKeycode(code);
       const b = document.createElement("button");
       b.className = "kc-option";
       b.textContent = label;
-      b.title = hex(code);
+      b.title = `${label} · ${hex(code)} — ${info}`;
+      b.addEventListener("mouseenter", () => {
+        el("selectionDesc").textContent = `${label}: ${info}`;
+      });
+      b.addEventListener("mouseleave", () => {
+        el("selectionDesc").textContent = currentSelectionDesc();
+      });
       b.addEventListener("click", () => assignKeycode(code));
       wrap.appendChild(b);
     });

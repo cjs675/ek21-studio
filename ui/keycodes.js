@@ -176,12 +176,114 @@
     { row: 5, col: 2, c: 4, r: 5, cs: 1, rs: 2 },
   ];
 
+  const DESCRIPTIONS = {
+    0x0000: "No action (empty / disabled key)",
+    0x0001: "Transparent — falls through to the layer underneath",
+    0x0028: "Return / Enter",
+    0x0029: "Escape",
+    0x002A: "Backspace (Delete ⌫ on macOS)",
+    0x002B: "Tab — next field or indent",
+    0x002C: "Space bar",
+    0x0049: "Insert (Help on older Mac keyboards)",
+    0x004A: "Home — jump to start of line or document",
+    0x004B: "Page Up",
+    0x004C: "Forward Delete (fn+Delete on macOS)",
+    0x004D: "End — jump to end of line or document",
+    0x004E: "Page Down",
+    0x004F: "Right Arrow",
+    0x0050: "Left Arrow",
+    0x0051: "Down Arrow",
+    0x0052: "Up Arrow",
+    0x0053: "Keypad Clear on macOS · Num Lock toggle on Windows",
+    0x0054: "Keypad divide (/) — separate USB code from main /",
+    0x0055: "Keypad multiply (*)",
+    0x0056: "Keypad minus (-)",
+    0x0057: "Keypad plus (+)",
+    0x0058: "Keypad Enter — confirms input in Calculator, DAWs, and spreadsheets",
+    0x0063: "Keypad decimal point (.) — follows macOS locale",
+    0x00A8: "Toggle system mute",
+    0x00A9: "System volume up",
+    0x00AA: "System volume down",
+    0x00AB: "Media next track",
+    0x00AC: "Media previous track",
+    0x00AD: "Media stop",
+    0x00AE: "Media play / pause",
+    0x00BD: "Screen brightness up",
+    0x00BE: "Screen brightness down",
+    0x0806: "Copy (Cmd+C on macOS)",
+    0x0819: "Paste (Cmd+V on macOS)",
+    0x081B: "Cut (Cmd+X on macOS)",
+    0x081D: "Undo (Cmd+Z on macOS)",
+    0x0A1D: "Redo (Cmd+Shift+Z on macOS)",
+    0x0816: "Save (Cmd+S on macOS)",
+    0x082E: "Zoom in (Cmd+= on macOS)",
+    0x082D: "Zoom out (Cmd+- on macOS)",
+    0x0106: "Copy (Ctrl+C on Windows / Linux)",
+    0x0119: "Paste (Ctrl+V on Windows / Linux)",
+    0x011B: "Cut (Ctrl+X on Windows / Linux)",
+    0x011D: "Undo (Ctrl+Z on Windows / Linux)",
+    0x0116: "Save (Ctrl+S on Windows / Linux)",
+    0x7820: "Toggle RGB backlight on / off",
+    0x7821: "Next RGB Matrix effect",
+    0x7822: "Previous RGB Matrix effect",
+    0x7823: "RGB hue up (shift color forward)",
+    0x7824: "RGB hue down (shift color backward)",
+    0x7825: "RGB brightness up",
+    0x7826: "RGB brightness down",
+    0x7827: "RGB animation speed up",
+    0x7828: "RGB animation speed down",
+    0x7829: "RGB saturation up (more vivid)",
+    0x782A: "RGB saturation down (closer to white)",
+    0x7E00: "Switch to Bluetooth slot 1",
+    0x7E01: "Switch to Bluetooth slot 2",
+    0x7E02: "Switch to Bluetooth slot 3",
+    0x7E03: "Switch to 2.4GHz wireless dongle",
+    0x7E05: "Toggle between Windows (L0) and Mac (L1) mode",
+    0x7E08: "Show battery level on LEDs",
+    0x7E09: "Hardware reset / bootloader combo",
+    0x7E0B: "Switch to wired USB mode",
+    0x7E0D: "Toggle Fn lock",
+  };
+
+  function describeKeycode(code) {
+    if (DESCRIPTIONS[code]) return DESCRIPTIONS[code];
+    if (code === 0x0062) return "Keypad 0 — always types 0 on macOS (separate from number row)";
+    if (code >= 0x0059 && code <= 0x0061) {
+      const digit = code === 0x0061 ? 9 : code - 0x0058;
+      return `Keypad ${digit} — always types ${digit} on macOS (separate from number row)`;
+    }
+    if (code >= 0x5200 && code <= 0x5203) {
+      const n = code - 0x5200;
+      return `Switch directly to ${LAYER_NAMES[n] || `Layer ${n}`}`;
+    }
+    if (code >= 0x5220 && code <= 0x5223) {
+      const n = code - 0x5220;
+      return `Hold to activate ${LAYER_NAMES[n] || `Layer ${n}`} (release to return)`;
+    }
+    if (code >= 0x5260 && code <= 0x5263) {
+      const n = code - 0x5260;
+      return `Toggle ${LAYER_NAMES[n] || `Layer ${n}`} on or off`;
+    }
+    if (code >= 0x7700 && code <= 0x770F) {
+      return `Play text macro stored in slot M${code - 0x7700}`;
+    }
+    if (code >= 0x0004 && code <= 0x001D) return `Letter ${formatKeycode(code)}`;
+    if (code >= 0x001E && code <= 0x0027) return `Number row ${formatKeycode(code)}`;
+    if (code >= 0x003A && code <= 0x0045) return `Function key ${formatKeycode(code)}`;
+    if (code >= 0x0068 && code <= 0x006D) return `Extended function key ${formatKeycode(code)}`;
+    if (code >= 0x00E0 && code <= 0x00E7) return `Modifier key (${formatKeycode(code)})`;
+    return `Custom QMK keycode (${hex(code)})`;
+  }
+
+  const LAYER_NAMES = ["L0 · Win", "L1 · Mac", "L2 · Win Fn", "L3 · Mac Fn"];
+
   window.EK21_DATA = {
     CATEGORIES,
     RGB_EFFECTS,
     LAYOUT_CELLS,
-    LAYER_NAMES: ["L0 · Win", "L1 · Mac", "L2 · Win Fn", "L3 · Mac Fn"],
+    LAYER_NAMES,
     formatKeycode,
+    describeKeycode,
     hex,
   };
 })();
