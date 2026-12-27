@@ -25,10 +25,19 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["dmg", "deb", "appimage"],
     "icon": [
       "icons/icon.png",
       "icons/icon.icns"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwNDZBRTY1MjY1QUExMUIKUldRYm9Wb21aYTVHMEZTMXQ4VHBORUhZNmJ2OEFBWkdDTHdoUk9UMVJ1WjRFOVlsUGVsNy82QkUK",
+      "endpoints": [
+        "https://github.com/cjs675/ek21-studio/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

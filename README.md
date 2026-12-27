@@ -53,8 +53,10 @@ Unplug and replug the EK21 after reloading rules.
 
 Push a version tag (`v*`) or trigger the **Release** GitHub Actions workflow manually to build:
 
-- **macOS (arm64):** `.dmg`
+- **macOS (arm64):** `.dmg` (if Gatekeeper reports a downloaded app as damaged, run `xattr -cr "/Applications/EK21 Studio.app"`)
 - **Linux (x86_64):** `.deb` and `.AppImage`
+
+Signed in-app updates (`tauri-plugin-updater`) check `latest.json` on GitHub Releases and verify signatures against the public key in `src-tauri/tauri.conf.json`.
 
 Or run the checks locally:
 
