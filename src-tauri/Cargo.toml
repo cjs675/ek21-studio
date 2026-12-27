@@ -1,6 +1,6 @@
 [package]
 name = "ek21-studio"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Minimal Tauri v2 configurator for the Epomaker EK21 (RDMCTMZT, VIA v12)"
 
